@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recon Table Styler • Excel Add-in</title>
+  <!-- Office.js Library (Required for Excel Desktop & Web) -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eefaf3',
+              100: '#d5f2e1',
+              500: '#1E6B45',
+              600: '#175436',
+              700: '#114029',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .live-dot { animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[calc(100%-2rem)] max-w-sm"></div>
+
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-4">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm shadow-brand-500/30 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight leading-tight">Recon Table Styler</h1>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+            <span id="officeBadgeText">Excel Add-in Ready</span>
+          </span>
+        </div>
+      </div>
+
+      <button id="themeToggle" title="Toggle Dark Mode" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <svg class="w-4 h-4 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-4 h-4 text-slate-600 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Controls -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">1. Select Airline / Partner Theme</h2>
+
+          <div class="grid grid-cols-2 gap-2 mb-4 max-h-64 overflow-y-auto pr-1">
+            <button data-theme="airblue" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#004B8D] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#E8F1FA] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Airblue</span>
+            </button>
+
+            <button data-theme="airsial" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-500/10 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#1E6B45] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#EBF5EE] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">AirSial</span>
+            </button>
+
+            <button data-theme="flydubai" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#E85D04] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#FFF2E8] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Fly Dubai</span>
+            </button>
+
+            <button data-theme="flyjinnah" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#C8102E] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#FDF0F2] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Fly Jinnah</span>
+            </button>
+
+            <button data-theme="flyadeal" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#5B2A86] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#F4EFF9] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Flyadeal</span>
+            </button>
+
+            <button data-theme="flynas" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#00A896] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#EAF7F5] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Flynas</span>
+            </button>
+
+            <button data-theme="amadeus" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#005EB8] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#EDF4FC] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Amadeus</span>
+            </button>
+
+            <button data-theme="jazeera" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#0033A0] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#ECF1FA] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Jazeera</span>
+            </button>
+
+            <button data-theme="salamair" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#2E7D32] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#EEF6EE] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Salam Air</span>
+            </button>
+
+            <button data-theme="southair" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#B91C1C] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#FDF2F2] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">South Air</span>
+            </button>
+
+            <button data-theme="travelersclub" class="recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
+              <span class="flex -space-x-1 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-[#1E293B] ring-1 ring-white"></span>
+                <span class="w-4 h-4 rounded-full bg-[#D4AF37] ring-1 ring-white"></span>
+              </span>
+              <span class="text-xs font-semibold truncate">Travelers Club</span>
+            </button>
+          </div>
+
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">2. Formatting Options</h2>
+          <div class="flex flex-col gap-2 mb-4 text-xs text-slate-700 dark:text-slate-300">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="highlightErrorsChk" type="checkbox" checked class="rounded border-slate-300 text-brand-500 focus:ring-brand-500" />
+              <span>Highlight <strong>#N/A</strong> errors (soft red)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="highlightDiffChk" type="checkbox" checked class="rounded border-slate-300 text-brand-500 focus:ring-brand-500" />
+              <span>Highlight negative <strong>Difference</strong> (amber)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="autofitChk" type="checkbox" checked class="rounded border-slate-300 text-brand-500 focus:ring-brand-500" />
+              <span>AutoFit column widths</span>
+            </label>
+          </div>
+
+          <button id="formatReconBtn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-brand-500/25 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+            Format Selected Recon Table
+          </button>
+
+          <button id="resetFormatBtn" class="w-full mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+            Clear Formatting on Selection
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Live Preview -->
+      <section class="lg:col-span-7">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Live Style Preview</span>
+            <span id="previewThemeName" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">AirSial Green</span>
+          </div>
+          <div class="p-3 overflow-x-auto">
+            <table id="previewTable" class="w-full text-[11px] font-mono border-collapse">
+              <thead>
+                <tr id="previewHeaderRow" style="background:#1E6B45; color:#FFFFFF;">
+                  <th class="px-2.5 py-2 text-left border border-[#8FA899]">PNR</th>
+                  <th class="px-2.5 py-2 text-right border border-[#8FA899]">Provider</th>
+                  <th class="px-2.5 py-2 text-right border border-[#8FA899]">AirSial</th>
+                  <th class="px-2.5 py-2 text-right border border-[#8FA899]">Difference</th>
+                  <th class="px-2.5 py-2 text-left border border-[#8FA899]">Gateway</th>
+                </tr>
+              </thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+            Select your table in Excel (including the Header row) and click <strong>Format Selected Recon Table</strong>.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const RECON_THEMES = {
+      airblue:       { name: 'Airblue',        headerBg: '#004B8D', headerText: '#FFFFFF', zebraBg: '#E8F1FA', borderColor: '#90B4D8' },
+      airsial:       { name: 'AirSial',        headerBg: '#1E6B45', headerText: '#FFFFFF', zebraBg: '#EBF5EE', borderColor: '#8FBFA0' },
+      flydubai:      { name: 'Fly Dubai',      headerBg: '#E85D04', headerText: '#FFFFFF', zebraBg: '#FFF2E8', borderColor: '#EEAD80' },
+      flyjinnah:     { name: 'Fly Jinnah',     headerBg: '#C8102E', headerText: '#FFFFFF', zebraBg: '#FDF0F2', borderColor: '#E595A2' },
+      flyadeal:      { name: 'Flyadeal',       headerBg: '#5B2A86', headerText: '#FFFFFF', zebraBg: '#F4EFF9', borderColor: '#BFA4D6' },
+      flynas:        { name: 'Flynas',         headerBg: '#00A896', headerText: '#FFFFFF', zebraBg: '#EAF7F5', borderColor: '#7DCBC2' },
+      amadeus:       { name: 'Amadeus',        headerBg: '#005EB8', headerText: '#FFFFFF', zebraBg: '#EDF4FC', borderColor: '#91BAE3' },
+      jazeera:       { name: 'Jazeera',        headerBg: '#0033A0', headerText: '#FFFFFF', zebraBg: '#ECF1FA', borderColor: '#8EA8DC' },
+      salamair:      { name: 'Salam Air',      headerBg: '#2E7D32', headerText: '#FFFFFF', zebraBg: '#EEF6EE', borderColor: '#98C79B' },
+      southair:      { name: 'South Air',      headerBg: '#B91C1C', headerText: '#FFFFFF', zebraBg: '#FDF2F2', borderColor: '#E49B9B' },
+      travelersclub: { name: 'Travelers Club', headerBg: '#1E293B', headerText: '#F8FAFC', zebraBg: '#F8FAFC', borderColor: '#94A3B8' }
+    };
+
+    const SAMPLE_ROWS = [
+      ['2PSVZ8', '136,905', '142,485', -5580, 'bt-transfer'],
+      ['2PSY49', '#N/A', '27,430', '#N/A', '#N/A'],
+      ['2PSYUO', '24,500', '27,430', -2930, 'xpay-hbl'],
+      ['2PT4YO', '37,945', '37,945', 0, 'bt-transfer'],
+      ['2TQXHP', '78,240', '78,240', 0, 'jc-ma']
+    ];
+
+    let selectedThemeKey = 'airsial';
+    let inExcelHost = false;
+
+    const el = {
+      toastContainer: document.getElementById('toastContainer'),
+      officeBadgeText: document.getElementById('officeBadgeText'),
+      themeToggle: document.getElementById('themeToggle'),
+      highlightErrorsChk: document.getElementById('highlightErrorsChk'),
+      highlightDiffChk: document.getElementById('highlightDiffChk'),
+      autofitChk: document.getElementById('autofitChk'),
+      formatReconBtn: document.getElementById('formatReconBtn'),
+      resetFormatBtn: document.getElementById('resetFormatBtn'),
+      previewThemeName: document.getElementById('previewThemeName'),
+      previewHeaderRow: document.getElementById('previewHeaderRow'),
+      previewBody: document.getElementById('previewBody')
+    };
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900'
+          : 'bg-brand-500 text-white';
+      toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium text-center opacity-0 translate-y-2 transition-all duration-300 ${colors}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function renderPreview() {
+      const t = RECON_THEMES[selectedThemeKey];
+      const hiErr = el.highlightErrorsChk.checked;
+      const hiDiff = el.highlightDiffChk.checked;
+
+      el.previewThemeName.textContent = t.name;
+      el.previewHeaderRow.style.background = t.headerBg;
+      el.previewHeaderRow.style.color = t.headerText;
+      el.previewHeaderRow.querySelectorAll('th').forEach(th => {
+        th.style.borderColor = t.borderColor;
+      });
+
+      el.previewBody.innerHTML = SAMPLE_ROWS.map((row, idx) => {
+        const bg = (idx % 2 === 1) ? t.zebraBg : '#FFFFFF';
+        return `<tr>${row.map((val, c) => {
+          const isNum = c >= 1 && c <= 3;
+          let cellBg = bg;
+          let cellColor = '#0F172A';
+          let weight = 'normal';
+          const strVal = String(val);
+
+          if (hiErr && strVal.startsWith('#')) {
+            cellBg = '#FEE2E2';
+            cellColor = '#991B1B';
+            weight = '700';
+          } else if (hiDiff && c === 3 && typeof val === 'number' && val < 0) {
+            cellBg = '#FEF3C7';
+            cellColor = '#92400E';
+            weight = '700';
+          }
+
+          const display = (c === 3 && typeof val === 'number')
+            ? (val === 0 ? '-' : `(${Math.abs(val).toLocaleString()})`)
+            : strVal;
+
+          return `<td class="px-2.5 py-1.5 border ${isNum ? 'text-right' : 'text-left'}" style="background:${cellBg}; color:${cellColor}; font-weight:${weight}; border-color:${t.borderColor};">${display}</td>`;
+        }).join('')}</tr>`;
+      }).join('');
+    }
+
+    async function formatSelectedReconTable() {
+      const theme = RECON_THEMES[selectedThemeKey];
+      const hiErr = el.highlightErrorsChk.checked;
+      const hiDiff = el.highlightDiffChk.checked;
+      const autofit = el.autofitChk.checked;
+
+      if (!(inExcelHost && typeof Excel !== 'undefined')) {
+        showToast(`Preview mode: "${theme.name}" selected! Load in Excel Desktop to format sheets.`, 'info');
+        return;
+      }
+
+      try {
+        await Excel.run(async (context) => {
+          const range = context.workbook.getSelectedRange();
+          range.load(['rowCount', 'columnCount', 'text']);
+          await context.sync();
+
+          if (range.rowCount < 2) {
+            showToast('Please select at least 2 rows (Header + Data).', 'info');
+            return;
+          }
+
+          // Clear existing conditional formats on data range to prevent duplicates
+          const dataRange = range.getOffsetRange(1, 0).getResizedRange(-1, 0);
+          dataRange.conditionalFormats.clearAll();
+
+          // Load top-left cell address of dataRange for =ISERROR(...) custom rule
+          const topLeftCell = dataRange.getCell(0, 0);
+          topLeftCell.load('address');
+          await context.sync();
+
+          // Convert "Sheet1!A5" -> "A5"
+          const rawAddr = topLeftCell.address || 'A2';
+          const cleanAddr = rawAddr.includes('!') ? rawAddr.split('!')[1].replace(/\$/g, '') : rawAddr.replace(/\$/g, '');
+
+          // Header row
+          const headerRow = range.getRow(0);
+          headerRow.format.fill.color = theme.headerBg;
+          headerRow.format.font.color = theme.headerText;
+          headerRow.format.font.bold = true;
+          headerRow.format.verticalAlignment = 'Center';
+          headerRow.format.rowHeight = 24;
+
+          // Zebra striping on data rows (base background)
+          for (let r = 1; r < range.rowCount; r++) {
+            const rowRange = range.getRow(r);
+            rowRange.format.fill.color = (r % 2 === 0) ? theme.zebraBg : '#FFFFFF';
+            rowRange.format.font.color = '#0F172A';
+            rowRange.format.font.bold = false;
+            rowRange.format.verticalAlignment = 'Center';
+          }
+
+          // Apply ALL borders cleanly by default across the entire table
+          ['EdgeTop', 'EdgeBottom', 'EdgeLeft', 'EdgeRight', 'InsideVertical', 'InsideHorizontal'].forEach(edge => {
+            const b = range.format.borders.getItem(edge);
+            b.style = 'Continuous';
+            b.weight = 'Thin';
+            b.color = theme.borderColor;
+          });
+
+          const texts = range.text;
+          const diffColIdx = texts[0]
+            ? texts[0].findIndex(h => String(h).toLowerCase().includes('diff'))
+            : -1;
+
+          // Conditional Formatting 1: Highlight ALL Excel Errors (#N/A, #VALUE!, #REF!, etc.) dynamically
+          if (hiErr) {
+            const errRule = dataRange.conditionalFormats.add(Excel.ConditionalFormatType.custom);
+            errRule.custom.rule.formula = `=ISERROR(${cleanAddr})`;
+            errRule.custom.format.fill.color = '#FEE2E2';
+            errRule.custom.format.font.color = '#991B1B';
+            errRule.custom.format.font.bold = true;
+          }
+
+          // Conditional Formatting 2: Highlight negative Difference dynamically
+          if (hiDiff && diffColIdx !== -1) {
+            const diffColRange = dataRange.getColumn(diffColIdx);
+            const diffRule = diffColRange.conditionalFormats.add(Excel.ConditionalFormatType.cellValue);
+            diffRule.cellValue.rule = {
+              operator: Excel.ConditionalCellValueOperator.lessThan,
+              formula1: '0'
+            };
+            diffRule.cellValue.format.fill.color = '#FEF3C7';
+            diffRule.cellValue.format.font.color = '#92400E';
+            diffRule.cellValue.format.font.bold = true;
+          }
+
+          if (autofit) {
+            range.format.autofitColumns();
+          }
+
+          await context.sync();
+          showToast(`Styled ${range.rowCount} rows with "${theme.name}" + live rules!`, 'success');
+        });
+      } catch (err) {
+        console.error('Recon Table Styler Error:', err);
+        showToast(`Error: ${err.message || 'Could not format selected range.'}`, 'error');
+      }
+    }
+
+    async function clearFormattingOnSelection() {
+      if (!(inExcelHost && typeof Excel !== 'undefined')) {
+        showToast('Open in Excel Desktop to clear formatting on a selection.', 'info');
+        return;
+      }
+      try {
+        await Excel.run(async (context) => {
+          const range = context.workbook.getSelectedRange();
+          range.conditionalFormats.clearAll();
+          range.clear(Excel.ClearApplyTo.formats);
+          await context.sync();
+          showToast('Cleared formatting & rules on selected range.', 'info');
+        });
+      } catch (err) {
+        showToast('Could not clear formatting.', 'error');
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll('.recon-theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedThemeKey = btn.dataset.theme;
+        document.querySelectorAll('.recon-theme-btn').forEach(b => {
+          b.className = 'recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all';
+        });
+        btn.className = 'recon-theme-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-500/10 text-left transition-all';
+        renderPreview();
+      });
+    });
+
+    el.highlightErrorsChk.addEventListener('change', renderPreview);
+    el.highlightDiffChk.addEventListener('change', renderPreview);
+    el.formatReconBtn.addEventListener('click', formatSelectedReconTable);
+    el.resetFormatBtn.addEventListener('click', clearFormattingOnSelection);
+    el.themeToggle.addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+    if (typeof Office !== 'undefined' && Office.onReady) {
+      Office.onReady((info) => {
+        if (info.host === Office.HostType.Excel) {
+          inExcelHost = true;
+          el.officeBadgeText.textContent = 'Connected to Excel';
+        }
+      });
+    }
+
+    renderPreview();
+  </script>
+</body>
+</html>
