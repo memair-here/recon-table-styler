@@ -87,7 +87,7 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">1. Select Color Scheme</h2>
 
-          <div class="grid grid-cols-2 gap-2.5 mb-4 max-h-72 overflow-y-auto pr-1">
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
             <button data-theme="horizon" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
               <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Horizon of Skies</span>
               <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
@@ -135,56 +135,6 @@
                 <span class="flex-1 bg-[#8455AE]"></span>
                 <span class="flex-1 bg-[#BFA4D6]"></span>
                 <span class="flex-1 bg-[#F4EFF9]"></span>
-              </span>
-            </button>
-
-            <button data-theme="lagoon" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
-              <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Mint Lagoon</span>
-              <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
-                <span class="flex-1 bg-[#00A896]"></span>
-                <span class="flex-1 bg-[#39C3B4]"></span>
-                <span class="flex-1 bg-[#7DCBC2]"></span>
-                <span class="flex-1 bg-[#EAF7F5]"></span>
-              </span>
-            </button>
-
-            <button data-theme="sapphire" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
-              <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Sapphire Wave</span>
-              <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
-                <span class="flex-1 bg-[#005EB8]"></span>
-                <span class="flex-1 bg-[#3B8AD6]"></span>
-                <span class="flex-1 bg-[#91BAE3]"></span>
-                <span class="flex-1 bg-[#EDF4FC]"></span>
-              </span>
-            </button>
-
-            <button data-theme="cobalt" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
-              <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Midnight Cobalt</span>
-              <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
-                <span class="flex-1 bg-[#0033A0]"></span>
-                <span class="flex-1 bg-[#3B64C4]"></span>
-                <span class="flex-1 bg-[#8EA8DC]"></span>
-                <span class="flex-1 bg-[#ECF1FA]"></span>
-              </span>
-            </button>
-
-            <button data-theme="forest" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
-              <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Forest Moss</span>
-              <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
-                <span class="flex-1 bg-[#2E7D32]"></span>
-                <span class="flex-1 bg-[#55A059]"></span>
-                <span class="flex-1 bg-[#98C79B]"></span>
-                <span class="flex-1 bg-[#EEF6EE]"></span>
-              </span>
-            </button>
-
-            <button data-theme="ruby" class="recon-theme-btn flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all">
-              <span class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">Ruby Ember</span>
-              <span class="flex w-full gap-1 h-2.5 rounded overflow-hidden">
-                <span class="flex-1 bg-[#B91C1C]"></span>
-                <span class="flex-1 bg-[#D64545]"></span>
-                <span class="flex-1 bg-[#E49B9B]"></span>
-                <span class="flex-1 bg-[#FDF2F2]"></span>
               </span>
             </button>
 
@@ -264,11 +214,6 @@
       desert:   { name: 'Desert Amber',     headerBg: '#E85D04', headerText: '#FFFFFF', zebraBg: '#FFF2E8', borderColor: '#EEAD80' },
       crimson:  { name: 'Crimson Pulse',    headerBg: '#C8102E', headerText: '#FFFFFF', zebraBg: '#FDF0F2', borderColor: '#E595A2' },
       velvet:   { name: 'Velvet Orchid',    headerBg: '#5B2A86', headerText: '#FFFFFF', zebraBg: '#F4EFF9', borderColor: '#BFA4D6' },
-      lagoon:   { name: 'Mint Lagoon',      headerBg: '#00A896', headerText: '#FFFFFF', zebraBg: '#EAF7F5', borderColor: '#7DCBC2' },
-      sapphire: { name: 'Sapphire Wave',    headerBg: '#005EB8', headerText: '#FFFFFF', zebraBg: '#EDF4FC', borderColor: '#91BAE3' },
-      cobalt:   { name: 'Midnight Cobalt',  headerBg: '#0033A0', headerText: '#FFFFFF', zebraBg: '#ECF1FA', borderColor: '#8EA8DC' },
-      forest:   { name: 'Forest Moss',      headerBg: '#2E7D32', headerText: '#FFFFFF', zebraBg: '#EEF6EE', borderColor: '#98C79B' },
-      ruby:     { name: 'Ruby Ember',       headerBg: '#B91C1C', headerText: '#FFFFFF', zebraBg: '#FDF2F2', borderColor: '#E49B9B' },
       obsidian: { name: 'Obsidian Gold',    headerBg: '#1E293B', headerText: '#F8FAFC', zebraBg: '#F8FAFC', borderColor: '#94A3B8' }
     };
 
