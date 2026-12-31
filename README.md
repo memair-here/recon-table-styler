@@ -6,9 +6,19 @@ Live Demo: https://memair-here.github.io/recon-table-styler/
 
 Features
 
-11 Curated Color Schemes: Apply clean, professional palettes with a live 4-shade preview swatch:
+6 Curated Color Schemes: Clean, distinct palettes with full-width 4-shade preview swatches (no clutter or duplicate shades):
 
-Horizon of Skies, Emerald Pine, Desert Amber, Crimson Pulse, Velvet Orchid, Mint Lagoon, Sapphire Wave, Midnight Cobalt, Forest Moss, Ruby Ember, and Obsidian Gold.
+Horizon of Skies (Blue)
+
+Emerald Pine (Green)
+
+Desert Amber (Orange)
+
+Crimson Pulse (Red)
+
+Velvet Orchid (Purple)
+
+Obsidian Gold (Dark Slate & Gold)
 
 Dynamic Conditional Formatting:
 
@@ -26,7 +36,9 @@ Thin continuous borders across the entire table.
 
 Optional AutoFit column widths.
 
-Live Style Preview: Preview your chosen theme and formatting options inside the sidebar before applying them to Excel.
+Readable, Compact UI: Stacked theme cards ensure full color scheme names are always visible—even inside narrow Excel sidebars.
+
+Generic Live Style Preview: Preview your chosen theme and formatting rules safely using generic sample reconciliation data (Ref ID, Bank, Ledger, Difference, Channel) before applying them to Excel.
 
 Clear Formatting: One-click button to remove formatting and conditional rules from your selection.
 
@@ -58,7 +70,7 @@ How to Use
 
 Select your table in Excel (make sure to include the Header row).
 
-Choose one of the 11 color schemes from the sidebar.
+Choose one of the 6 color schemes from the sidebar.
 
 Check or uncheck your preferred formatting options (#N/A errors, negative Difference, AutoFit).
 
